@@ -1,0 +1,151 @@
+<div class="main-container">
+  <!-- Role Switcher for Testing -->
+  <div class="role-switcher">
+    <h4>Testing: Switch Role</h4>
+    <button (click)="switchRole(UserRole.PATIENT)" [class.active]="currentUser?.role === UserRole.PATIENT">
+      Patient
+    </button>
+    <button (click)="switchRole(UserRole.DOCTOR)" [class.active]="currentUser?.role === UserRole.DOCTOR">
+      Doctor
+    </button>
+    <button (click)="switchRole(UserRole.ADMIN)" [class.active]="currentUser?.role === UserRole.ADMIN">
+      Admin
+    </button>
+  </div>
+
+  <!-- Patient View -->
+  <div *ngIf="currentUser?.role === UserRole.PATIENT" class="patient-view">
+    <h1>Welcome, {{ currentUser?.name }}</h1>
+    
+    <div class="action-buttons">
+      <button class="btn-primary" routerLink="/upload">
+        Upload New Image
+      </button>
+      <button class="btn-secondary" routerLink="/messages">
+        View Messages
+      </button>
+    </div>
+
+    <div class="content-grid">
+      <section class="card">
+        <h2>Recent Images</h2>
+        <div class="recent-images">
+          <div *ngFor="let image of recentImages" class="image-item">
+            <img [src]="image.thumbnailUrl" [alt]="'Image from ' + (image.uploadDate | date)">
+            <div class="image-info">
+              <p class="date">{{ image.uploadDate | date: 'short' }}</p>
+              <span class="status-badge" [class]="'status-' + image.aiStatus">
+                {{ image.aiStatus }}
+              </span>
+            </div>
+          </div>
+          <p *ngIf="recentImages.length === 0" class="no-data">No images uploaded yet</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recent Diagnoses</h2>
+        <div class="diagnoses-list">
+          <div *ngFor="let diagnosis of recentDiagnoses" class="diagnosis-item">
+            <p class="diagnosis-text">{{ diagnosis.diagnosis }}</p>
+            <div class="diagnosis-meta">
+              <span class="source-badge">{{ diagnosis.source }}</span>
+              <span class="date">{{ diagnosis.timestamp | date: 'short' }}</span>
+              <span *ngIf="diagnosis.confidence" class="confidence">
+                {{ (diagnosis.confidence * 100) | number: '1.0-0' }}% confidence
+              </span>
+            </div>
+          </div>
+          <p *ngIf="recentDiagnoses.length === 0" class="no-data">No diagnoses available</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Doctor View -->
+  <div *ngIf="currentUser?.role === UserRole.DOCTOR" class="doctor-view">
+    <h1>Doctor Dashboard</h1>
+    
+    <div class="verification-status">
+      <span class="status-label">Verification Status:</span>
+      <span class="status-badge" [class]="'status-' + verificationStatus">
+        {{ verificationStatus || 'verified' }}
+      </span>
+    </div>
+
+    <div class="content-grid">
+      <section class="card">
+        <h2>Pending Reviews</h2>
+        <div class="pending-reviews">
+          <div *ngFor="let image of pendingReviews" class="review-item">
+            <img [src]="image.thumbnailUrl" [alt]="'Image from ' + image.patientName">
+            <div class="review-info">
+              <p class="patient-name">{{ image.patientName }}</p>
+              <p class="upload-date">{{ image.uploadDate | date: 'short' }}</p>
+              <div *ngIf="image.aiAnalysis" class="ai-result">
+                <p class="ai-diagnosis">AI: {{ image.aiAnalysis.diagnosis }}</p>
+                <span class="confidence">
+                  {{ (image.aiAnalysis.confidence * 100) | number: '1.0-0' }}% confidence
+                </span>
+              </div>
+              <button class="btn-small" routerLink="/images">Review</button>
+            </div>
+          </div>
+          <p *ngIf="pendingReviews.length === 0" class="no-data">No pending reviews</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recent Diagnoses</h2>
+        <div class="diagnoses-list">
+          <div *ngFor="let diagnosis of recentDiagnoses" class="diagnosis-item">
+            <p class="patient-name">{{ diagnosis.patientName }}</p>
+            <p class="diagnosis-text">{{ diagnosis.diagnosis }}</p>
+            <span class="date">{{ diagnosis.timestamp | date: 'short' }}</span>
+          </div>
+          <p *ngIf="recentDiagnoses.length === 0" class="no-data">No recent diagnoses</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Admin View -->
+  <div *ngIf="currentUser?.role === UserRole.ADMIN" class="admin-view">
+    <h1>Admin Dashboard</h1>
+
+    <div class="content-grid">
+      <section class="card">
+        <h2>Pending Doctor Verifications</h2>
+        <div class="doctor-verifications">
+          <div *ngFor="let doctor of pendingDoctors" class="doctor-item">
+            <div class="doctor-info">
+              <p class="doctor-name">{{ doctor.name }}</p>
+              <p class="doctor-email">{{ doctor.email }}</p>
+              <span class="status-badge status-pending">
+                {{ doctor.verificationStatus }}
+              </span>
+            </div>
+            <div class="doctor-actions">
+              <button class="btn-approve">Approve</button>
+              <button class="btn-reject">Reject</button>
+            </div>
+          </div>
+          <p *ngIf="pendingDoctors.length === 0" class="no-data">No pending verifications</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Latest System Logs</h2>
+        <div class="system-logs">
+          <div *ngFor="let log of systemLogs" class="log-item" [class]="'log-' + log.level">
+            <span class="log-time">{{ log.timestamp | date: 'short' }}</span>
+            <span class="log-level">{{ log.level }}</span>
+            <span class="log-message">{{ log.message }}</span>
+            <span *ngIf="log.action" class="log-action">{{ log.action }}</span>
+          </div>
+          <p *ngIf="systemLogs.length === 0" class="no-data">No system logs</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

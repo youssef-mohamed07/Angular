@@ -1,0 +1,30 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <span class="brand-icon">MIS</span>
+      <span class="brand-name">Medical Imaging System</span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/main" routerLinkActive="active" class="nav-link">
+        <span>Home</span>
+      </a>
+      <a routerLink="/upload" routerLinkActive="active" class="nav-link" *ngIf="currentUser?.role === UserRole.PATIENT">
+        <span>Upload Image</span>
+      </a>
+      <a routerLink="/images" routerLinkActive="active" class="nav-link">
+        <span>All Images</span>
+      </a>
+      <a routerLink="/messages" routerLinkActive="active" class="nav-link" *ngIf="currentUser?.role === UserRole.PATIENT">
+        <span>Messages</span>
+      </a>
+    </div>
+
+    <div class="nav-user" *ngIf="currentUser">
+      <div class="user-info">
+        <span class="user-name">{{ currentUser.name }}</span>
+        <span class="user-role" [class]="'role-' + currentUser.role">{{ currentUser.role }}</span>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,173 @@
+<div class="images-container">
+  <div class="header">
+    <h1>Medical Images</h1>
+    <button class="view-toggle" (click)="toggleViewMode()">
+      <span *ngIf="viewMode === 'grid'">List View</span>
+      <span *ngIf="viewMode === 'list'">Grid View</span>
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <!-- Search -->
+      <div class="filter-group">
+        <label>Search</label>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (ngModelChange)="applyFilters()"
+          placeholder="Patient name or diagnosis..."
+          class="search-input"
+        >
+      </div>
+
+      <!-- AI Status Filter -->
+      <div class="filter-group">
+        <label>AI Status</label>
+        <select [(ngModel)]="filterAiStatus" (ngModelChange)="applyFilters()" class="filter-select">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="analyzed">Analyzed</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+
+      <!-- Review Status Filter -->
+      <div class="filter-group">
+        <label>Review Status</label>
+        <select [(ngModel)]="filterReviewStatus" (ngModelChange)="applyFilters()" class="filter-select">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="not-required">Not Required</option>
+        </select>
+      </div>
+
+      <!-- Date Range Filter -->
+      <div class="filter-group">
+        <label>Date Range</label>
+        <select [(ngModel)]="filterDateRange" (ngModelChange)="applyFilters()" class="filter-select">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="week">Last 7 Days</option>
+          <option value="month">Last 30 Days</option>
+        </select>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="filter-group">
+        <label>&nbsp;</label>
+        <button class="btn-reset" (click)="resetFilters()">
+          Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <div class="results-count">
+      Showing {{ filteredImages.length }} of {{ allImages.length }} images
+    </div>
+  </div>
+
+  <!-- Grid View -->
+  <div *ngIf="viewMode === 'grid'" class="images-grid">
+    <div *ngFor="let image of filteredImages" class="image-card">
+      <div class="image-thumbnail">
+        <img [src]="image.thumbnailUrl" [alt]="image.patientName">
+        <div class="image-overlay">
+          <button class="btn-view">View Details</button>
+        </div>
+      </div>
+      
+      <div class="image-details">
+        <h3>{{ image.patientName }}</h3>
+        <p class="upload-date">{{ image.uploadDate | date: 'short' }}</p>
+        
+        <div class="status-badges">
+          <span class="status-badge" [class]="'ai-' + image.aiStatus">
+            AI: {{ image.aiStatus }}
+          </span>
+          <span class="status-badge" [class]="'review-' + image.reviewStatus">
+            Review: {{ image.reviewStatus }}
+          </span>
+        </div>
+
+        <div *ngIf="image.aiAnalysis" class="ai-info">
+          <p class="diagnosis-text">{{ image.aiAnalysis.diagnosis }}</p>
+          <div class="confidence-bar">
+            <div 
+              class="confidence-fill" 
+              [style.width.%]="image.aiAnalysis.confidence * 100"
+              [class]="getConfidenceClass(image.aiAnalysis.confidence)"
+            ></div>
+          </div>
+          <span class="confidence-text">
+            {{ (image.aiAnalysis.confidence * 100) | number: '1.0-0' }}% confidence
+          </span>
+        </div>
+
+        <div *ngIf="image.doctorReview" class="doctor-review">
+          <strong>Dr. Review:</strong>
+          <p>{{ image.doctorReview.diagnosis }}</p>
+          <small>by {{ image.doctorReview.doctorName }}</small>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredImages.length === 0" class="no-results">
+      <p>No images found matching your filters</p>
+      <button class="btn-reset" (click)="resetFilters()">Clear Filters</button>
+    </div>
+  </div>
+
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'" class="images-list">
+    <div *ngFor="let image of filteredImages" class="image-row">
+      <img [src]="image.thumbnailUrl" [alt]="image.patientName" class="row-thumbnail">
+      
+      <div class="row-info">
+        <h3>{{ image.patientName }}</h3>
+        <p class="upload-date">Uploaded: {{ image.uploadDate | date: 'short' }}</p>
+      </div>
+
+      <div class="row-status">
+        <div class="status-item">
+          <label>AI Status:</label>
+          <span class="status-badge" [class]="'ai-' + image.aiStatus">
+            {{ image.aiStatus }}
+          </span>
+        </div>
+        <div class="status-item">
+          <label>Review Status:</label>
+          <span class="status-badge" [class]="'review-' + image.reviewStatus">
+            {{ image.reviewStatus }}
+          </span>
+        </div>
+      </div>
+
+      <div class="row-diagnosis">
+        <div *ngIf="image.aiAnalysis">
+          <strong>AI Diagnosis:</strong>
+          <p>{{ image.aiAnalysis.diagnosis }}</p>
+          <span class="confidence-badge" [class]="getConfidenceClass(image.aiAnalysis.confidence)">
+            {{ (image.aiAnalysis.confidence * 100) | number: '1.0-0' }}%
+          </span>
+        </div>
+        <div *ngIf="image.doctorReview">
+          <strong>Doctor Review:</strong>
+          <p>{{ image.doctorReview.diagnosis }}</p>
+          <small>{{ image.doctorReview.doctorName }}</small>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn-action">View</button>
+      </div>
+    </div>
+
+    <div *ngIf="filteredImages.length === 0" class="no-results">
+      <p>No images found matching your filters</p>
+      <button class="btn-reset" (click)="resetFilters()">Clear Filters</button>
+    </div>
+  </div>
+</div>

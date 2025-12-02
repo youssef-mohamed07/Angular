@@ -1,0 +1,103 @@
+<div class="upload-container">
+  <h1>Upload Medical Image</h1>
+
+  <div class="upload-section">
+    <!-- File Upload Area -->
+    <div 
+      class="drop-zone"
+      [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div *ngIf="!previewUrl" class="drop-zone-content">
+        <div class="upload-icon">+</div>
+        <h3>Drag & Drop Image Here</h3>
+        <p>or</p>
+        <label for="fileInput" class="browse-button">
+          Browse Files
+          <input 
+            id="fileInput"
+            type="file" 
+            accept="image/*" 
+            (change)="onFileSelected($event)"
+            style="display: none;"
+          >
+        </label>
+        <p class="file-info">Supported formats: JPG, PNG, DICOM</p>
+      </div>
+
+      <!-- Image Preview -->
+      <div *ngIf="previewUrl" class="preview-section">
+        <img [src]="previewUrl" alt="Preview" class="preview-image">
+        <div class="preview-actions">
+          <button class="btn-remove" (click)="reset()">
+            Remove Image
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Analysis Section -->
+    <div *ngIf="selectedFile && !aiResult && !isAnalyzing" class="analysis-prompt">
+      <button class="btn-analyze" (click)="analyzeWithAI()">
+        Analyze with AI
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isAnalyzing" class="analyzing-state">
+      <div class="spinner"></div>
+      <p>Analyzing image with AI...</p>
+      <p class="analyzing-note">This may take a few moments</p>
+    </div>
+
+    <!-- AI Results -->
+    <div *ngIf="aiResult && !isAnalyzing" class="ai-results">
+      <h2>AI Analysis Results</h2>
+      
+      <div class="result-card">
+        <div class="result-header">
+          <span class="result-label">Diagnosis</span>
+          <div class="confidence-bar">
+            <span class="confidence-label">Confidence</span>
+            <div class="confidence-meter">
+              <div 
+                class="confidence-fill" 
+                [style.width.%]="aiResult.confidence * 100"
+                [class.high-confidence]="aiResult.confidence >= 0.8"
+                [class.medium-confidence]="aiResult.confidence >= 0.6 && aiResult.confidence < 0.8"
+                [class.low-confidence]="aiResult.confidence < 0.6"
+              ></div>
+            </div>
+            <span class="confidence-value">
+              {{ (aiResult.confidence * 100) | number: '1.0-0' }}%
+            </span>
+          </div>
+        </div>
+        
+        <div class="result-diagnosis">
+          <p>{{ aiResult.diagnosis }}</p>
+        </div>
+
+        <div class="result-timestamp">
+          <small>Analyzed at: {{ aiResult.timestamp | date: 'medium' }}</small>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-primary" (click)="viewAllImages()">
+          View All Images
+        </button>
+        <button class="btn-secondary" (click)="reset()">
+          Upload Another
+        </button>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Medical Disclaimer:</strong>
+        <p>This AI analysis is for informational purposes only and should not replace professional medical diagnosis. Please consult with a qualified healthcare provider for medical advice.</p>
+      </div>
+    </div>
+  </div>
+</div>
